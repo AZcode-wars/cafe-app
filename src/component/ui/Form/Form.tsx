@@ -1,5 +1,6 @@
 // import { useState } from "react";
 // import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Button from "../Button";
 import Input from "../Input";
 import styles from "./form.module.css";
@@ -43,6 +44,7 @@ const Form = ({ action, nameHeading }: FormProps) => {
     },
   });
 
+  const navigate = useNavigate();
   const handleLogin = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.target as HTMLFormElement;
@@ -52,6 +54,7 @@ const Form = ({ action, nameHeading }: FormProps) => {
       password: form.password.value,
     };
     mutate(payload);
+    navigate("/", { replace: true });
   };
   return (
     <form className={styles.form} action={action} onSubmit={handleLogin}>

@@ -4,13 +4,23 @@ export interface User {
   name: string;
 }
 export interface MenuItem {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  image_url: string;
-  is_available: boolean;
-  created_at: string;
+  data: [
+    {
+      id: string;
+      name: string;
+      description: string;
+      price: number;
+      image_url: string;
+      is_available: boolean;
+      created_at: string;
+    },
+  ];
+  metadata: {
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
 }
 export interface LoginResponse {
   token: string;
