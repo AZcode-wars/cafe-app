@@ -35,7 +35,7 @@ const Form = ({ action, nameHeading }: FormProps) => {
 
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: login,
-    onSuccess: async (result) => {
+    onSuccess: (result) => {
       localStorage.setItem("auth", result.token);
       // console.log(result);
     },
@@ -48,7 +48,6 @@ const Form = ({ action, nameHeading }: FormProps) => {
   const handleLogin = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.target as HTMLFormElement;
-    // const data = new FormData(event.currentTarget);
     const payload = {
       email: form.email.value,
       password: form.password.value,
