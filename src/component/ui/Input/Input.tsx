@@ -3,7 +3,8 @@ interface InputProps {
   classname?: string;
   type: string;
   placeholder?: string;
-  labelInput: string;
+  labelInput?: string;
+  value?: string;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
@@ -14,6 +15,7 @@ const Input = ({
   placeholder,
   labelInput,
   onChange,
+  value,
 }: InputProps) => {
   return (
     <>
@@ -24,6 +26,7 @@ const Input = ({
         className={classname}
         placeholder={placeholder}
         onChange={onChange}
+        value={value}
       />
     </>
   );
