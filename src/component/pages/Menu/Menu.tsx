@@ -94,57 +94,108 @@ const Menu = () => {
 
   // 5. RENDER UI (JSX)
   return (
-    <>
-      <h1 className="text-5xl text-center mt-10 mb-10">Menu Page</h1>
+    <div className="min-h-screen bg-[#FAF6F0] text-[#3E2723] py-10 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="text-center mb-10">
+          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8D6E63]">
+            Freshly Brewed &amp; Baked
+          </span>
+          <h1 className="text-4xl sm:text-5xl font-bold text-[#3E2723] mt-2 tracking-tight">
+            Menu Page
+          </h1>
+          <div className="w-20 h-1 bg-[#6F4E37] mx-auto mt-4 rounded-full" />
+        </div>
 
-      {/* Controlled Input: value & onChange tetap memakai 'getSearch' agar ketikan muncul instan di layar */}
-      <Input
-        name={"search"}
-        type={"text"}
-        placeholder={"Cari..."}
-        classname="border-2 rounded-lg p-1"
-        onChange={(e) => setGetSearch(e.target.value)}
-        value={getSearch}
-      />
+        {/* Filter & Search Bar */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-white/80 backdrop-blur-sm p-4 rounded-2xl border border-[#D7CCC8] shadow-sm mb-8">
+          {/* Controlled Input: value & onChange tetap memakai 'getSearch' agar ketikan muncul instan di layar */}
+          <div className="flex-1">
+            <Input
+              name={"search"}
+              type={"text"}
+              placeholder={"Cari menu favoritmu..."}
+              classname="w-full bg-[#FAF6F0] border border-[#D7CCC8] text-[#3E2723] placeholder-[#8D6E63] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6F4E37]/40 focus:border-[#6F4E37] transition"
+              onChange={(e) => setGetSearch(e.target.value)}
+              value={getSearch}
+            />
+          </div>
 
-      {/* Controlled Dropdown: opsi <option> di-render dinamis dari array kategori unik */}
-      <Dropdown value={category} onChange={(e) => setCategory(e.target.value)}>
-        <option value="">Semua Kategori</option>
-        {categorizeAllMenu.map((item) => (
-          // 'key' wajib unik; karena sudah disaring lewat Set, string 'item' dijamin unik
-          <option key={item} value={item}>
-            {item}
-          </option>
-        ))}
-      </Dropdown>
+          {/* Controlled Dropdown: opsi <option> di-render dinamis dari array kategori unik */}
+          <div className="sm:w-64">
+            <Dropdown
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              <option value="">Semua Kategori</option>
+              {categorizeAllMenu.map((item) => (
+                // 'key' wajib unik; karena sudah disaring lewat Set, string 'item' dijamin unik
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </Dropdown>
+          </div>
+        </div>
 
-      <div className={`grid grid-cols-4 gap-4 justify-items-center`}>
         {/* Conditional rendering saat data sedang diambil */}
-        {isLoading ? "Loading..." : ""}
+        {isLoading && (
+          <div className="text-center py-16 text-[#6F4E37] font-medium">
+            Memuat menu...
+          </div>
+        )}
 
         {/* Jika tidak error, tampilkan daftar kartu menu; jika gagal, tampilkan pesan error */}
-        {isError === false ? (
-          data?.data.map((item) => (
-            <div
-              key={item.id}
-              // Styling dinamis: jika menu habis (is_available === false), kartu diredupkan dan tidak bisa diklik
-              className={`bg-green-700 p-7 rounded-lg ${item?.is_available === false ? "opacity-50 grayscale pointer-events-none" : ""}`}
-            >
-              <img
-                width={"200px"}
-                src={item.image_url}
-                alt={item.name}
-                className="w-50 h-60 aspect-3/4 object-cover rounded-lg"
-              />
-              <p>{item.name}</p>
-              <p>{item.price}K IDR</p>
-            </div>
-          ))
+        {isError ? (
+          <div className="text-center py-12 bg-red-50 border border-red-200 text-red-700 rounded-2xl">
+            Error Fetching Data
+          </div>
         ) : (
-          <p>Error Fetching Data</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {data?.data.map((item) => (
+              <div
+                key={item.id}
+                // Styling dinamis: jika menu habis (is_available === false), kartu diredupkan dan tidak bisa diklik
+                className={`group bg-white rounded-2xl border border-[#EFEBE9] shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col ${
+                  item?.is_available === false
+                    ? "opacity-50 grayscale pointer-events-none"
+                    : ""
+                }`}
+              >
+                <div className="relative overflow-hidden bg-[#EFEBE9] aspect-[4/3]">
+                  <img
+                    src={item.image_url}
+                    alt={item.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  {item?.is_available === false && (
+                    <span className="absolute top-3 right-3 bg-[#3E2723]/80 text-white text-xs font-semibold px-2.5 py-1 rounded-full">
+                      Habis
+                    </span>
+                  )}
+                </div>
+
+                <div className="p-4 flex flex-col flex-1 justify-between">
+                  <div>
+                    {item.category && (
+                      <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-[#6F4E37] bg-[#FAF6F0] border border-[#EFEBE9] px-2.5 py-0.5 rounded-full mb-2">
+                        {item.category}
+                      </span>
+                    )}
+                    <h2 className="text-base font-semibold text-[#3E2723] leading-snug">
+                      {item.name}
+                    </h2>
+                  </div>
+                  <p className="text-sm font-bold text-[#6F4E37] mt-3">
+                    {item.price}K IDR
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
         )}
       </div>
-    </>
+    </div>
   );
 };
 
