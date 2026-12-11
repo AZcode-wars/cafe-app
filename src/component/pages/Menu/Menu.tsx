@@ -5,6 +5,7 @@ import { useState } from "react";
 import Input from "../../ui/Input";
 import useDebounce from "../../../hooks";
 import Dropdown from "../../ui/Dropdown";
+import Button from "../../ui/Button";
 
 const Menu = () => {
   // 1. STATE MANAGEMENT
@@ -12,7 +13,7 @@ const Menu = () => {
   const [getSearch, setGetSearch] = useState<string>("");
   // State untuk menyimpan kategori yang dipilih user dari dropdown (string kosong = semua kategori)
   const [category, setCategory] = useState<string>("");
-
+  const [page, setPage] = useState<number>(1);
   // Menunda perubahan nilai search selama 500ms setelah user berhenti mengetik
   // Tujuannya mencegah request API ditembak berulang kali setiap ketikan huruf (hemat bandwidth & beban server)
   const debouncedSearch = useDebounce(getSearch, 500);
@@ -22,6 +23,7 @@ const Menu = () => {
     // URLSearchParams menyusun query string secara aman (otomatis encoding karakter spasi/simbol)
     const params = new URLSearchParams();
 
+    params.append("page", page.toString());
     // Hanya tambahkan parameter jika nilainya ada (truthy), supaya tidak mengirim ?search= atau ?category= kosong
     if (debouncedSearch) {
       params.append("search", debouncedSearch);
@@ -53,7 +55,7 @@ const Menu = () => {
   // TanStack Query akan otomatis menjalankan ulang getMenus setiap kali isi queryKey berubah
   // Menggunakan 'debouncedSearch' (bukan 'getSearch') agar fetch hanya terpicu setelah jeda 500ms selesai
   const { data, isLoading, isError } = useQuery<MenuItem>({
-    queryKey: ["menus", debouncedSearch, category],
+    queryKey: ["menus", debouncedSearch, category, page],
     queryFn: getMenus,
   });
 
@@ -116,7 +118,10 @@ const Menu = () => {
               type={"text"}
               placeholder={"Cari menu favoritmu..."}
               classname="w-full bg-[#FAF6F0] border border-[#D7CCC8] text-[#3E2723] placeholder-[#8D6E63] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6F4E37]/40 focus:border-[#6F4E37] transition"
-              onChange={(e) => setGetSearch(e.target.value)}
+              onChange={(e) => {
+                setGetSearch(e.target.value);
+                setPage(1);
+              }}
               value={getSearch}
             />
           </div>
@@ -125,7 +130,10 @@ const Menu = () => {
           <div className="sm:w-64">
             <Dropdown
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              onChange={(e) => {
+                setCategory(e.target.value);
+                setPage(1);
+              }}
             >
               <option value="">Semua Kategori</option>
               {categorizeAllMenu.map((item) => (
@@ -194,6 +202,31 @@ const Menu = () => {
             ))}
           </div>
         )}
+
+        <div className="flex items-center justify-center gap-4 mt-10">
+          <Button
+            name={"<"}
+            type={"button"}
+            onClick={() => setPage((prev) => prev - 1)}
+            disabled={page <= 1}
+            classname="w-10 h-10 flex items-center justify-center rounded-xl bg-[#6F4E37] text-[#FAF6F0] font-bold shadow-sm hover:bg-[#5A3E2B] active:scale-95 transition-all cursor-pointer disabled:bg-[#D7CCC8] disabled:text-[#8D6E63] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
+          />
+
+          <span className="text-sm font-medium text-[#3E2723] bg-white/80 px-4 py-2 rounded-xl border border-[#D7CCC8] shadow-sm">
+            Page <span className="font-bold text-[#6F4E37]">{page}</span> of{" "}
+            <span className="font-bold text-[#6F4E37]">
+              {data?.metadata.totalPages ?? 1}
+            </span>
+          </span>
+
+          <Button
+            name={">"}
+            type={"button"}
+            onClick={() => setPage((prev) => prev + 1)}
+            disabled={page >= (data?.metadata.totalPages ?? 1)}
+            classname="w-10 h-10 flex items-center justify-center rounded-xl bg-[#6F4E37] text-[#FAF6F0] font-bold shadow-sm hover:bg-[#5A3E2B] active:scale-95 transition-all cursor-pointer disabled:bg-[#D7CCC8] disabled:text-[#8D6E63] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
+          />
+        </div>
       </div>
     </div>
   );
