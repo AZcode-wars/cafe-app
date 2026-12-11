@@ -14,6 +14,7 @@ const Menu = () => {
   // State untuk menyimpan kategori yang dipilih user dari dropdown (string kosong = semua kategori)
   const [category, setCategory] = useState<string>("");
   const [page, setPage] = useState<number>(1);
+  const [sortOption, setSortOption] = useState<string>("");
   // Menunda perubahan nilai search selama 500ms setelah user berhenti mengetik
   // Tujuannya mencegah request API ditembak berulang kali setiap ketikan huruf (hemat bandwidth & beban server)
   const debouncedSearch = useDebounce(getSearch, 500);
@@ -32,7 +33,17 @@ const Menu = () => {
       params.append("category", category);
     }
 
+    if (sortOption) {
+      const [sortBy, sortOrder] = sortOption.split("-");
+      if (sortBy) {
+        params.append("sortBy", sortBy);
+      }
+      if (sortOrder) {
+        params.append("sortOrder", sortOrder);
+      }
+    }
     const queryParams = params.toString();
+
     // Sisipkan tanda tanya '?' hanya jika queryParams tidak kosong
     const response = await fetch(
       `https://wpu-cafe.vercel.app/api/menu${queryParams ? `?${queryParams}` : ""}`,
@@ -55,7 +66,7 @@ const Menu = () => {
   // TanStack Query akan otomatis menjalankan ulang getMenus setiap kali isi queryKey berubah
   // Menggunakan 'debouncedSearch' (bukan 'getSearch') agar fetch hanya terpicu setelah jeda 500ms selesai
   const { data, isLoading, isError } = useQuery<MenuItem>({
-    queryKey: ["menus", debouncedSearch, category, page],
+    queryKey: ["menus", debouncedSearch, category, page, sortOption],
     queryFn: getMenus,
   });
 
@@ -127,22 +138,43 @@ const Menu = () => {
           </div>
 
           {/* Controlled Dropdown: opsi <option> di-render dinamis dari array kategori unik */}
-          <div className="sm:w-64">
-            <Dropdown
-              value={category}
-              onChange={(e) => {
-                setCategory(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">Semua Kategori</option>
-              {categorizeAllMenu.map((item) => (
-                // 'key' wajib unik; karena sudah disaring lewat Set, string 'item' dijamin unik
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </Dropdown>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="sm:w-56">
+              <Dropdown
+                id="category-filter"
+                label="Kategori:"
+                value={category}
+                onChange={(e) => {
+                  setCategory(e.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">Semua Kategori</option>
+                {categorizeAllMenu.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </Dropdown>
+            </div>
+
+            <div className="sm:w-56">
+              <Dropdown
+                id="sort-filter"
+                label="Urutkan:"
+                value={sortOption}
+                onChange={(e) => {
+                  setSortOption(e.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">Urutan Default</option>
+                <option value="name-asc">A - Z</option>
+                <option value="name-desc">Z - A</option>
+                <option value="price-asc">Harga Termurah</option>
+                <option value="price-desc">Harga Termahal</option>
+              </Dropdown>
+            </div>
           </div>
         </div>
 
@@ -164,7 +196,7 @@ const Menu = () => {
               <div
                 key={item.id}
                 // Styling dinamis: jika menu habis (is_available === false), kartu diredupkan dan tidak bisa diklik
-                className={`group bg-white rounded-2xl border border-[#EFEBE9] shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col ${
+                className={`group bg-white rounded-2xl border border-[#EFEBE9] shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col cursor-pointer ${
                   item?.is_available === false
                     ? "opacity-50 grayscale pointer-events-none"
                     : ""
