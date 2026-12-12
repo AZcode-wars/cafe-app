@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import type { MenuDetailResponse } from "../../../types/cafe";
+import DetailedMenuSkeleton from "../../ui/Skeleton/DetailedMenuSkeleton";
 const DetailedMenu = () => {
   const { id } = useParams();
   const getDetail = async () => {
@@ -21,9 +22,7 @@ const DetailedMenu = () => {
     <div className="min-h-screen bg-[#FAF6F0] text-[#3E2723] py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
         {isLoading ? (
-          <div className="text-center py-20 text-[#6F4E37] font-medium">
-            Memuat detail...
-          </div>
+          <DetailedMenuSkeleton />
         ) : isError ? (
           <div className="text-center py-12 bg-red-50 border border-red-200 text-red-700 rounded-2xl">
             Error Fetching Data
