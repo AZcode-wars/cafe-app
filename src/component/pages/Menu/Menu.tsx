@@ -7,6 +7,7 @@ import useDebounce from "../../../hooks";
 import Dropdown from "../../ui/Dropdown";
 import Button from "../../ui/Button";
 import { Link } from "react-router-dom";
+import MenuSkeleton from "../../ui/Skeleton/MenuSkeleton";
 
 const Menu = () => {
   // 1. STATE MANAGEMENT
@@ -180,14 +181,9 @@ const Menu = () => {
         </div>
 
         {/* Conditional rendering saat data sedang diambil */}
-        {isLoading && (
-          <div className="text-center py-16 text-[#6F4E37] font-medium">
-            Memuat menu...
-          </div>
-        )}
-
-        {/* Jika tidak error, tampilkan daftar kartu menu; jika gagal, tampilkan pesan error */}
-        {isError ? (
+        {isLoading ? (
+          <MenuSkeleton />
+        ) : isError ? (
           <div className="text-center py-12 bg-red-50 border border-red-200 text-red-700 rounded-2xl">
             Error Fetching Data
           </div>
@@ -237,6 +233,9 @@ const Menu = () => {
             ))}
           </div>
         )}
+
+        {/* Jika tidak error, tampilkan daftar kartu menu; jika gagal, tampilkan pesan error */}
+        {}
 
         <div className="flex items-center justify-center gap-4 mt-10">
           <Button
