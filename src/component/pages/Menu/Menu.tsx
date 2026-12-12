@@ -6,6 +6,7 @@ import Input from "../../ui/Input";
 import useDebounce from "../../../hooks";
 import Dropdown from "../../ui/Dropdown";
 import Button from "../../ui/Button";
+import { Link } from "react-router-dom";
 
 const Menu = () => {
   // 1. STATE MANAGEMENT
@@ -193,44 +194,46 @@ const Menu = () => {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {data?.data.map((item) => (
-              <div
-                key={item.id}
-                // Styling dinamis: jika menu habis (is_available === false), kartu diredupkan dan tidak bisa diklik
-                className={`group bg-white rounded-2xl border border-[#EFEBE9] shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col cursor-pointer ${
-                  item?.is_available === false
-                    ? "opacity-50 grayscale pointer-events-none"
-                    : ""
-                }`}
-              >
-                <div className="relative overflow-hidden bg-[#EFEBE9] aspect-[4/3]">
-                  <img
-                    src={item.image_url}
-                    alt={item.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  {item?.is_available === false && (
-                    <span className="absolute top-3 right-3 bg-[#3E2723]/80 text-white text-xs font-semibold px-2.5 py-1 rounded-full">
-                      Habis
-                    </span>
-                  )}
-                </div>
-
-                <div className="p-4 flex flex-col flex-1 justify-between">
-                  <div>
-                    {item.category && (
-                      <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-[#6F4E37] bg-[#FAF6F0] border border-[#EFEBE9] px-2.5 py-0.5 rounded-full mb-2">
-                        {item.category}
+              <Link to={`/menu/${item.id}`}>
+                <div
+                  key={item.id}
+                  // Styling dinamis: jika menu habis (is_available === false), kartu diredupkan dan tidak bisa diklik
+                  className={`group bg-white rounded-2xl border border-[#EFEBE9] shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col cursor-pointer ${
+                    item?.is_available === false
+                      ? "opacity-50 grayscale pointer-events-none"
+                      : ""
+                  }`}
+                >
+                  <div className="relative overflow-hidden bg-[#EFEBE9] aspect-4/3">
+                    <img
+                      src={item.image_url}
+                      alt={item.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                    {item?.is_available === false && (
+                      <span className="absolute top-3 right-3 bg-[#3E2723]/80 text-white text-xs font-semibold px-2.5 py-1 rounded-full">
+                        Habis
                       </span>
                     )}
-                    <h2 className="text-base font-semibold text-[#3E2723] leading-snug">
-                      {item.name}
-                    </h2>
                   </div>
-                  <p className="text-sm font-bold text-[#6F4E37] mt-3">
-                    {item.price}K IDR
-                  </p>
+
+                  <div className="p-4 flex flex-col flex-1 justify-between">
+                    <div>
+                      {item.category && (
+                        <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-[#6F4E37] bg-[#FAF6F0] border border-[#EFEBE9] px-2.5 py-0.5 rounded-full mb-2">
+                          {item.category}
+                        </span>
+                      )}
+                      <h2 className="text-base font-semibold text-[#3E2723] leading-snug">
+                        {item.name}
+                      </h2>
+                    </div>
+                    <p className="text-sm font-bold text-[#6F4E37] mt-3">
+                      {item.price}K IDR
+                    </p>
+                  </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}

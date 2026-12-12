@@ -2,6 +2,7 @@ import type { RouteObject } from "react-router-dom";
 import Menu from "../component/pages/Menu";
 import Login from "../component/pages";
 import ProtectedRoute from "./ProtectedRoute";
+import DetailedMenu from "../component/pages/DetailedMenu";
 
 const routes: RouteObject[] = [
   {
@@ -15,6 +16,10 @@ const routes: RouteObject[] = [
         <Login />
       </ProtectedRoute>
     ),
+  },
+  {
+    path: "/menu/:id",
+    element: <DetailedMenu />,
   },
 ];
 

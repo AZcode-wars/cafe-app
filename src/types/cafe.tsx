@@ -22,6 +22,30 @@ export interface MenuItem {
     totalPages: number;
   };
 }
+
+export interface MenuDetailResponse {
+  menuItem: {
+    category: string;
+    created_at: string;
+    description: string;
+    id: string;
+    image_url: string;
+    is_available: boolean;
+    name: string;
+    price: number;
+  };
+  reviews: {
+    items: {
+      id: string;
+      reviewer_name: string;
+      rating: number;
+      comment: string;
+      created_at: string;
+    }[];
+    total: number;
+    averageRating: number;
+  };
+}
 export interface LoginResponse {
   token: string;
   user: User;
