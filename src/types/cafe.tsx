@@ -79,7 +79,7 @@ export interface OrderResponses {
 }
 
 export interface createOrder {
-  customer_name: string;
-  table_number: number;
+  customerName: string;
+  tableNumber: number;
   cart: CartItem[];
 }

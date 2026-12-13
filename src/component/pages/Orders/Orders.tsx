@@ -34,15 +34,15 @@ const Orders = () => {
     });
 
   const createOrder = async ({
-    customer_name,
-    table_number,
+    customerName,
+    tableNumber,
     cart,
   }: createOrder) =>
     fetchData({
       endpoint: `/orders`,
       options: {
         method: "POST",
-        body: JSON.stringify({ customer_name, table_number, cart }),
+        body: JSON.stringify({ customerName, tableNumber, cart }),
       },
     });
   const { data } = useQuery<OrderResponses>({
@@ -61,7 +61,7 @@ const Orders = () => {
         endpoint: `/menu?pageSize=50`,
       }),
   });
-  console.log(data);
+  // console.log(data);
   const queryClient = useQueryClient();
   const { mutate, isPending, variables } = useMutation({
     mutationFn: proceedOrder,
@@ -95,8 +95,8 @@ const Orders = () => {
       return;
     }
     createOrderMutate({
-      customer_name: customerName,
-      table_number: tableNumber,
+      customerName: customerName,
+      tableNumber: tableNumber,
       cart,
     });
   };
