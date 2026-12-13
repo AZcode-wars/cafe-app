@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
 import { type MenuItem, type OrderResponses } from "../../../types/cafe";
 import Button from "../../ui/Button";
 import { Link } from "react-router-dom";
 import { useState } from "react";
+import fetchData from "../../../services/api";
 
 const Orders = () => {
   const [page, setPage] = useState<number>(1);
@@ -11,69 +11,31 @@ const Orders = () => {
   const params = new URLSearchParams();
   params.append("page", page.toString());
   // console.log(token);
-  const navigate = useNavigate();
-  const getOrders = async () => {
-    const responses = await fetch(
-      `https://wpu-cafe.vercel.app/api/orders${params ? `?${params.toString()}` : ""}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      },
-    );
 
-    if (!responses.ok) {
-      if (responses.status === 401) {
-        localStorage.removeItem("auth");
-        navigate("/login");
-      }
-      throw new Error(`HTTP Error! status: ${responses.status}`);
-    }
-    return responses.json();
-  };
-
-  const getNameById = async () => {
-    const responses = await fetch(
-      "https://wpu-cafe.vercel.app/api/menu?pageSize=50",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      },
-    );
-
-    if (!responses.ok) {
-      throw new Error(`HTTP Error! status: ${responses.status}`);
-    }
-    return responses.json();
-  };
-  const proceedOrder = async (orderId: string) => {
-    const responses = await fetch(
-      `https://wpu-cafe.vercel.app/api/orders/${orderId}`,
-      {
+  const proceedOrder = async (orderId: string) =>
+    fetchData({
+      endpoint: `/orders/${orderId}`,
+      options: {
         method: "PUT",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
         body: JSON.stringify({ status: "COMPLETED" }),
       },
-    );
-
-    if (!responses.ok) {
-      throw new Error(`HTTP Error! status: ${responses.status}`);
-    }
-    return responses.json();
-  };
+    });
 
   const { data } = useQuery<OrderResponses>({
     queryKey: ["orders", page],
-    queryFn: getOrders,
+    queryFn: () =>
+      fetchData<OrderResponses>({
+        endpoint: `/orders?${params ? `${params.toString()}` : ""}`,
+      }),
     enabled: !!token,
   });
 
   const { data: allMenusData } = useQuery<MenuItem>({
     queryKey: ["menus", "all"],
-    queryFn: getNameById,
+    queryFn: () =>
+      fetchData<MenuItem>({
+        endpoint: `/menu?pageSize=50`,
+      }),
   });
   console.log(data);
   const queryClient = useQueryClient();
@@ -205,6 +167,7 @@ const Orders = () => {
                       name={
                         isCurrentPending ? "Memproses..." : "Selesaikan Pesanan"
                       }
+                      disabled={isCurrentPending}
                       classname="px-4 py-2.5 rounded-xl bg-[#6F4E37] text-[#FAF6F0] text-xs font-semibold shadow-sm disabled:bg-[#D7CCC8] disabled:text-[#8D6E63] disabled:cursor-not-allowed hover:bg-[#5A3E2B] active:scale-95 transition-all cursor-pointer"
                       onClick={() => mutate(order.id)}
                     />

@@ -5,38 +5,29 @@ import Button from "../Button";
 import Input from "../Input";
 // import styles from "./form.module.css";
 import { useMutation } from "@tanstack/react-query";
+import fetchData from "../../../services/api";
 
 interface FormProps {
   classname?: string;
-  action?: string;
   nameHeading: string;
 }
 
-const Form = ({ action, nameHeading }: FormProps) => {
-  const login = async (payload: { email: string; password: string }) => {
-    const response = await fetch("https://wpu-cafe.vercel.app/api/auth/login", {
-      method: "POST",
-      body: JSON.stringify(payload),
-      headers: {
-        "Content-Type": "application/json",
+const Form = ({ nameHeading }: FormProps) => {
+  const login = async (payload: { email: string; password: string }) =>
+    fetchData<{ token: string }>({
+      endpoint: "/auth/login",
+      options: {
+        method: "POST",
+        body: JSON.stringify(payload),
       },
+      skipAuthRedirect: true,
     });
-
-    const result = await response.json();
-    if (!response.ok) {
-      if (response.status === 401) {
-        throw new Error(result.error);
-      }
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
-    return result;
-  };
-
+  const navigate = useNavigate();
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: login,
     onSuccess: (result) => {
       localStorage.setItem("auth", result.token);
+      navigate("/", { replace: true });
       // console.log(result);
     },
     onError: (error) => {
@@ -44,7 +35,6 @@ const Form = ({ action, nameHeading }: FormProps) => {
     },
   });
 
-  const navigate = useNavigate();
   const handleLogin = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.target as HTMLFormElement;
@@ -53,12 +43,10 @@ const Form = ({ action, nameHeading }: FormProps) => {
       password: form.password.value,
     };
     mutate(payload);
-    navigate("/", { replace: true });
   };
   return (
     <div className="min-h-screen bg-[#FAF6F0] text-[#3E2723] flex items-center justify-center px-4 py-12">
       <form
-        action={action}
         onSubmit={handleLogin}
         className="w-full max-w-md bg-white rounded-3xl border border-[#EFEBE9] shadow-sm p-8 sm:p-10 space-y-6"
       >

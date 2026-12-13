@@ -8,6 +8,7 @@ import Dropdown from "../../ui/Dropdown";
 import Button from "../../ui/Button";
 import { Link } from "react-router-dom";
 import MenuSkeleton from "../../ui/Skeleton/MenuSkeleton";
+import fetchData from "../../../services/api";
 
 const Menu = () => {
   // 1. STATE MANAGEMENT
@@ -21,78 +22,50 @@ const Menu = () => {
   // Tujuannya mencegah request API ditembak berulang kali setiap ketikan huruf (hemat bandwidth & beban server)
   const debouncedSearch = useDebounce(getSearch, 500);
 
+  const params = new URLSearchParams();
+
+  params.append("page", page.toString());
+  // Hanya tambahkan parameter jika nilainya ada (truthy), supaya tidak mengirim ?search= atau ?category= kosong
+  if (debouncedSearch) {
+    params.append("search", debouncedSearch);
+  }
+  if (category) {
+    params.append("category", category);
+  }
+
+  if (sortOption) {
+    const [sortBy, sortOrder] = sortOption.split("-");
+    if (sortBy) {
+      params.append("sortBy", sortBy);
+    }
+    if (sortOrder) {
+      params.append("sortOrder", sortOrder);
+    }
+  }
+  const queryParams = params.toString();
+
   // 2. DATA FETCHING UTAMA (DAFTAR MENU TERFILTER)
-  const getMenus = async () => {
-    // URLSearchParams menyusun query string secara aman (otomatis encoding karakter spasi/simbol)
-    const params = new URLSearchParams();
-
-    params.append("page", page.toString());
-    // Hanya tambahkan parameter jika nilainya ada (truthy), supaya tidak mengirim ?search= atau ?category= kosong
-    if (debouncedSearch) {
-      params.append("search", debouncedSearch);
-    }
-    if (category) {
-      params.append("category", category);
-    }
-
-    if (sortOption) {
-      const [sortBy, sortOrder] = sortOption.split("-");
-      if (sortBy) {
-        params.append("sortBy", sortBy);
-      }
-      if (sortOrder) {
-        params.append("sortOrder", sortOrder);
-      }
-    }
-    const queryParams = params.toString();
-
-    // Sisipkan tanda tanya '?' hanya jika queryParams tidak kosong
-    const response = await fetch(
-      `https://wpu-cafe.vercel.app/api/menu${queryParams ? `?${queryParams}` : ""}`,
-      {
-        method: "GET",
-      },
-    );
-
-    const result = await response.json();
-
-    // fetch() tidak otomatis melempar error untuk status 4xx/5xx, jadi wajib cek response.ok secara manual
-    // agar TanStack Query bisa menangkapnya sebagai state 'isError'
-    if (!response.ok) {
-      throw new Error(`HTTP Error! status: ${response.status}`);
-    }
-
-    return result;
-  };
-
   // TanStack Query akan otomatis menjalankan ulang getMenus setiap kali isi queryKey berubah
   // Menggunakan 'debouncedSearch' (bukan 'getSearch') agar fetch hanya terpicu setelah jeda 500ms selesai
   const { data, isLoading, isError } = useQuery<MenuItem>({
     queryKey: ["menus", debouncedSearch, category, page, sortOption],
-    queryFn: getMenus,
+    queryFn: () =>
+      fetchData<MenuItem>({
+        endpoint: `/menu?${queryParams ? `${queryParams}` : ""}`,
+      }),
   });
 
   // 3. DATA FETCHING TERPISAH UNTUK OPSI KATEGORI DINAMIS
   // Query ini sengaja dipisah dari filter utama dan memakai pageSize=50 (maksimal API)
   // Tujuannya agar daftar pilihan kategori di dropdown tetap lengkap dan tidak ikut terpotong saat user memfilter
-  const getAllMenus = async () => {
-    const response = await fetch(
-      "https://wpu-cafe.vercel.app/api/menu?pageSize=50",
-      { method: "GET" },
-    );
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(`HTTP Error! status: ${response.status}`);
-    }
-
-    return result;
-  };
 
   // Alias 'data: allMenusData' dipakai agar nama variabel tidak bentrok dengan 'data' dari query utama
   const { data: allMenusData } = useQuery<MenuItem>({
     queryKey: ["menus", "all"],
-    queryFn: getAllMenus,
+    queryFn: () =>
+      fetchData<MenuItem>({
+        endpoint: `/menu?pageSize=50`,
+      }),
   });
 
   // 4. EKSTRAKSI KATEGORI UNIK
