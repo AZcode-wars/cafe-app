@@ -77,3 +77,9 @@ export interface OrderResponses {
     totalPages: number;
   };
 }
+
+export interface createOrder {
+  customer_name: string;
+  table_number: number;
+  cart: CartItem[];
+}
