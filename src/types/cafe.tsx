@@ -50,16 +50,30 @@ export interface LoginResponse {
   token: string;
   user: User;
 }
-export interface Cart {
-  menu: MenuItem;
-  email: string;
-  name: string;
+
+export interface CartItem {
+  menuItemId: string;
+  quantity: number;
+  notes: string;
 }
+
 export interface Order {
   id: string;
   customer_name: string;
   table_number: number;
-  status: "PENDING" | "IN_PROGRESS" | "COMPLETED";
+  cart: CartItem[];
+  status: "PENDING" | "PROCESSING" | "COMPLETED" | "CANCELLED" | string;
   total: number;
   created_at: string;
+  updated_at: string;
+}
+
+export interface OrderResponses {
+  data: Order[];
+  metadata: {
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
 }

@@ -3,6 +3,7 @@ import Menu from "../component/pages/Menu";
 import Login from "../component/pages";
 import ProtectedRoute from "./ProtectedRoute";
 import DetailedMenu from "../component/pages/DetailedMenu";
+import Orders from "../component/pages/Orders";
 
 const routes: RouteObject[] = [
   {
@@ -20,6 +21,14 @@ const routes: RouteObject[] = [
   {
     path: "/menu/:id",
     element: <DetailedMenu />,
+  },
+  {
+    path: "/orders",
+    element: (
+      <ProtectedRoute>
+        <Orders />
+      </ProtectedRoute>
+    ),
   },
 ];
 

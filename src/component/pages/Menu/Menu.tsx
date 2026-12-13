@@ -190,9 +190,8 @@ const Menu = () => {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {data?.data.map((item) => (
-              <Link to={`/menu/${item.id}`}>
+              <Link key={item.id} to={`/menu/${item.id}`}>
                 <div
-                  key={item.id}
                   // Styling dinamis: jika menu habis (is_available === false), kartu diredupkan dan tidak bisa diklik
                   className={`group bg-white rounded-2xl border border-[#EFEBE9] shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col cursor-pointer ${
                     item?.is_available === false
