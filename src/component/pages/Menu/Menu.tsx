@@ -112,7 +112,7 @@ const Menu = () => {
     <div className="min-h-screen bg-[#FAF6F0] text-[#3E2723] py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="text-center mb-10">
+        <div className="relative flex flex-col items-center text-center mb-10">
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8D6E63]">
             Freshly Brewed &amp; Baked
           </span>
@@ -120,6 +120,17 @@ const Menu = () => {
             Menu Page
           </h1>
           <div className="w-20 h-1 bg-[#6F4E37] mx-auto mt-4 rounded-full" />
+
+          {/* Tombol Aksi ke /orders */}
+          <div className="mt-6 sm:mt-0 sm:absolute sm:right-0 sm:top-1/2 sm:-translate-y-1/2">
+            <Link to="/orders">
+              <Button
+                type="button"
+                name="Orders &rarr;"
+                classname="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#6F4E37] text-[#FAF6F0] text-sm font-semibold shadow-sm hover:bg-[#5A3E2B] active:scale-95 transition-all cursor-pointer"
+              />
+            </Link>
+          </div>
         </div>
 
         {/* Filter & Search Bar */}
@@ -179,7 +190,6 @@ const Menu = () => {
             </div>
           </div>
         </div>
-
         {/* Conditional rendering saat data sedang diambil */}
         {isLoading ? (
           <MenuSkeleton />

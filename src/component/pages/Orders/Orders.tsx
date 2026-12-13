@@ -1,7 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { type MenuItem, type OrderResponses } from "../../../types/cafe";
 import Button from "../../ui/Button";
+import { Link } from "react-router-dom";
 import { useState } from "react";
 
 const Orders = () => {
@@ -46,6 +47,23 @@ const Orders = () => {
     }
     return responses.json();
   };
+  const proceedOrder = async (orderId: string) => {
+    const responses = await fetch(
+      `https://wpu-cafe.vercel.app/api/orders/${orderId}`,
+      {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status: "COMPLETED" }),
+      },
+    );
+
+    if (!responses.ok) {
+      throw new Error(`HTTP Error! status: ${responses.status}`);
+    }
+    return responses.json();
+  };
 
   const { data } = useQuery<OrderResponses>({
     queryKey: ["orders", page],
@@ -58,10 +76,25 @@ const Orders = () => {
     queryFn: getNameById,
   });
   console.log(data);
+  const queryClient = useQueryClient();
+  const { mutate, isPending, variables } = useMutation({
+    mutationFn: proceedOrder,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["orders"] }),
+  });
+
   const menuName = new Map(allMenusData?.data.map((m) => [m.id, m.name]));
   return (
     <div className="min-h-screen bg-[#FAF6F0] text-[#3E2723] py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
+        <div className="mb-4">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-[#6F4E37] bg-white/80 hover:bg-white border border-[#D7CCC8] px-3.5 py-2 rounded-xl shadow-sm transition-all active:scale-95"
+          >
+            <span>&larr;</span>
+            <span>Kembali ke Menu</span>
+          </Link>
+        </div>
         {/* Header Halaman */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
@@ -88,6 +121,7 @@ const Orders = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {data?.data.map((order) => {
             const isCompleted = order.status === "COMPLETED";
+            const isCurrentPending = isPending && variables === order.id;
 
             return (
               <div
@@ -165,12 +199,14 @@ const Orders = () => {
                       {order.total}K IDR
                     </h3>
                   </div>
-
                   {!isCompleted ? (
                     <Button
                       type="button"
-                      name="Selesaikan Pesanan"
-                      classname="px-4 py-2.5 rounded-xl bg-[#6F4E37] text-[#FAF6F0] text-xs font-semibold shadow-sm hover:bg-[#5A3E2B] active:scale-95 transition-all cursor-pointer"
+                      name={
+                        isCurrentPending ? "Memproses..." : "Selesaikan Pesanan"
+                      }
+                      classname="px-4 py-2.5 rounded-xl bg-[#6F4E37] text-[#FAF6F0] text-xs font-semibold shadow-sm disabled:bg-[#D7CCC8] disabled:text-[#8D6E63] disabled:cursor-not-allowed hover:bg-[#5A3E2B] active:scale-95 transition-all cursor-pointer"
+                      onClick={() => mutate(order.id)}
                     />
                   ) : (
                     <span className="text-xs font-medium text-emerald-700">
