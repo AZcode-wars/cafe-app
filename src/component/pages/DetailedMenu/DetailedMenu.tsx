@@ -87,30 +87,87 @@ const DetailedMenu = () => {
                   <p className="text-sm sm:text-base text-[#5D4037] leading-relaxed mt-4">
                     {data?.menuItem.description}
                   </p>
+
+                  {/* Bagian Harga & Status Stok */}
+                  <div className="mt-6 pt-6 border-t border-[#EFEBE9] flex items-center justify-between">
+                    <div>
+                      <p className="text-xs uppercase tracking-wider text-[#8D6E63] font-medium">
+                        Harga
+                      </p>
+                      <p className="text-2xl font-bold text-[#6F4E37] mt-0.5">
+                        {data?.menuItem.price}K IDR
+                      </p>
+                    </div>
+
+                    <span
+                      className={`text-xs font-semibold px-3 py-1.5 rounded-full ${
+                        data?.menuItem.is_available === false
+                          ? "bg-red-50 text-red-700 border border-red-200"
+                          : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      }`}
+                    >
+                      {data?.menuItem.is_available === false
+                        ? "Stok Habis"
+                        : "Tersedia"}
+                    </span>
+                  </div>
                 </div>
 
-                {/* Bagian Harga di Bawah */}
-                <div className="mt-8 pt-6 border-t border-[#EFEBE9] flex items-center justify-between">
-                  <div>
-                    <p className="text-xs uppercase tracking-wider text-[#8D6E63] font-medium">
-                      Harga
-                    </p>
-                    <p className="text-2xl font-bold text-[#6F4E37] mt-0.5">
-                      {data?.menuItem.price}K IDR
-                    </p>
+                {/* Bagian Daftar Ulasan Pelanggan */}
+                <div className="mt-8 pt-6 border-t border-[#EFEBE9]">
+                  <div className="flex items-center justify-between mb-3">
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-[#8D6E63]">
+                      Ulasan Pelanggan ({data?.reviews.items.length ?? 0})
+                    </h2>
                   </div>
 
-                  <span
-                    className={`text-xs font-semibold px-3 py-1.5 rounded-full ${
-                      data?.menuItem.is_available === false
-                        ? "bg-red-50 text-red-700 border border-red-200"
-                        : "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                    }`}
-                  >
-                    {data?.menuItem.is_available === false
-                      ? "Stok Habis"
-                      : "Tersedia"}
-                  </span>
+                  {data?.reviews.items && data.reviews.items.length > 0 ? (
+                    <div className="space-y-3 max-h-64 overflow-y-auto pr-1 cafe-scrollbar">
+                      {data.reviews.items.map((rev, index) => (
+                        <div
+                          key={rev.id ?? `${rev.reviewer_name}-${index}`}
+                          className="bg-[#FAF6F0] border border-[#EFEBE9] rounded-2xl p-4"
+                        >
+                          {/* Baris Atas: Nama + Tanggal di Kiri, Badge Rating di Kanan */}
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <h5 className="text-sm font-bold text-[#3E2723]">
+                                {rev.reviewer_name}
+                              </h5>
+                              <p className="text-[11px] text-[#8D6E63] mt-0.5">
+                                {new Date(rev.created_at).toLocaleDateString(
+                                  "id-ID",
+                                  {
+                                    day: "numeric",
+                                    month: "short",
+                                    year: "numeric",
+                                  },
+                                )}
+                              </p>
+                            </div>
+
+                            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#6F4E37] bg-white border border-[#D7CCC8] px-2.5 py-0.5 rounded-full shrink-0">
+                              <span>★</span>
+                              <span>{rev.rating}</span>
+                            </span>
+                          </div>
+
+                          {/* Isi Komentar */}
+                          {rev.comment && (
+                            <p className="text-xs sm:text-sm text-[#5D4037] leading-relaxed mt-2.5">
+                              {rev.comment}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="bg-[#FAF6F0]/70 border border-dashed border-[#D7CCC8] rounded-2xl p-4 text-center">
+                      <p className="text-xs text-[#8D6E63]">
+                        Belum ada ulasan untuk menu ini.
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

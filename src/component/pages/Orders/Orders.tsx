@@ -45,6 +45,15 @@ const Orders = () => {
         body: JSON.stringify({ customerName, tableNumber, cart }),
       },
     });
+
+  const deleteOrder = async (orderId: string) => {
+    fetchData({
+      endpoint: `/orders/${orderId}`,
+      options: {
+        method: "DELETE",
+      },
+    });
+  };
   const { data } = useQuery<OrderResponses>({
     queryKey: ["orders", page],
     queryFn: () =>
@@ -61,7 +70,6 @@ const Orders = () => {
         endpoint: `/menu?pageSize=50`,
       }),
   });
-  // console.log(data);
   const queryClient = useQueryClient();
   const { mutate, isPending, variables } = useMutation({
     mutationFn: proceedOrder,
@@ -82,6 +90,16 @@ const Orders = () => {
         },
       ]);
       setIsModalOpen(false);
+    },
+  });
+  const {
+    mutate: deleteOrderMutate,
+    isPending: isDeleting,
+    variables: deletingOrderId,
+  } = useMutation({
+    mutationFn: deleteOrder,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
     },
   });
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
@@ -131,6 +149,13 @@ const Orders = () => {
       }),
     );
   };
+
+  const handleDeleteOrder = (orderId: string, customerName: string) => {
+    const confirm = window.confirm(
+      `Yakin ingin menghapus pesanan atas nama ${customerName}?`,
+    );
+    if (confirm) deleteOrderMutate(orderId);
+  };
   return (
     <div className="min-h-screen bg-[#FAF6F0] text-[#3E2723] py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
@@ -175,6 +200,8 @@ const Orders = () => {
           {data?.data.map((order) => {
             const isCompleted = order.status === "COMPLETED";
             const isCurrentPending = isPending && variables === order.id;
+            const isCurrentDeleting =
+              isDeleting && deletingOrderId === order.id;
 
             return (
               <div
@@ -253,15 +280,28 @@ const Orders = () => {
                     </h3>
                   </div>
                   {!isCompleted ? (
-                    <Button
-                      type="button"
-                      name={
-                        isCurrentPending ? "Memproses..." : "Selesaikan Pesanan"
-                      }
-                      disabled={isCurrentPending}
-                      classname="px-4 py-2.5 rounded-xl bg-[#6F4E37] text-[#FAF6F0] text-xs font-semibold shadow-sm disabled:bg-[#D7CCC8] disabled:text-[#8D6E63] disabled:cursor-not-allowed hover:bg-[#5A3E2B] active:scale-95 transition-all cursor-pointer"
-                      onClick={() => mutate(order.id)}
-                    />
+                    <div className="flex items-center gap-2 flex-wrap justify-end">
+                      <Button
+                        type="button"
+                        name={
+                          isCurrentPending
+                            ? "Memproses..."
+                            : "Selesaikan Pesanan"
+                        }
+                        disabled={isCurrentPending}
+                        classname="px-4 py-2.5 rounded-xl bg-[#6F4E37] text-[#FAF6F0] text-xs font-semibold shadow-sm disabled:bg-[#D7CCC8] disabled:text-[#8D6E63] disabled:cursor-not-allowed hover:bg-[#5A3E2B] active:scale-95 transition-all cursor-pointer"
+                        onClick={() => mutate(order.id)}
+                      />
+                      <Button
+                        type="button"
+                        name={isCurrentDeleting ? "Menghapus..." : "Hapus"}
+                        disabled={isCurrentDeleting || isCurrentPending}
+                        onClick={() =>
+                          handleDeleteOrder(order.id, order.customer_name)
+                        }
+                        classname="px-3.5 py-2.5 rounded-xl bg-red-50 text-red-700 border border-red-200 text-xs font-semibold hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 transition-all cursor-pointer"
+                      />
+                    </div>
                   ) : (
                     <span className="text-xs font-medium text-emerald-700">
                       ✓ Pesanan Selesai

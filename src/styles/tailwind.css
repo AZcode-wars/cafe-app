@@ -1,1 +1,35 @@
 @import "tailwindcss";
+/* Scrollbar tersembunyi saat diam, muncul saat hover */
+.cafe-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent; /* Firefox: tersembunyi saat diam */
+  scrollbar-gutter: stable; /* Mencegah konten bergeser ke kiri saat scrollbar muncul */
+}
+
+.cafe-scrollbar:hover {
+  scrollbar-color: #d7ccc8 transparent; /* Firefox: muncul saat hover */
+}
+
+/* Chrome, Edge, Safari */
+.cafe-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.cafe-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cafe-scrollbar::-webkit-scrollbar-thumb {
+  background-color: transparent; /* Tersembunyi saat diam */
+  border-radius: 9999px;
+  transition: background-color 0.2s ease;
+}
+
+.cafe-scrollbar:hover::-webkit-scrollbar-thumb {
+  background-color: #d7ccc8; /* Muncul lembut saat area ulasan di-hover */
+}
+
+.cafe-scrollbar::-webkit-scrollbar-thumb:hover,
+.cafe-scrollbar::-webkit-scrollbar-thumb:active {
+  background-color: #8d6e63; /* Lebih gelap saat batang scrollbar dipegang/digeser */
+}
